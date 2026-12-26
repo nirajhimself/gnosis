@@ -134,6 +134,10 @@ Example forecast response:
 }
 ```
 
+## Model research
+
+`backend/ml/` holds a leakage-free test harness for prediction ideas: walk-forward training, point-in-time features, rules fixed before running, and sealed holdouts. Four experiments so far, using price data and free earnings-surprise data, found no model that beats a fair baseline on unseen data. See [backend/ml/README.md](backend/ml/README.md) for results and caveats.
+
 ## Tests
 
 The backend tests run offline: price and news fetches are replaced with synthetic data.
@@ -153,6 +157,7 @@ backend/
     api/v1/              prediction, market, sentiment, analysis, investment routes
     services/            predictor, news, sentiment, stats, websocket manager
   tests/                 offline API and model tests
+  ml/                    model research harness and results (see ml/README.md)
   train_model.py, test_app.py, ...   legacy random-forest experiment (not used by the app)
 frontend/
   app/                   Next.js routes: landing page, (dashboard)/*, api/* proxies

@@ -18,3 +18,7 @@ backend/model.pkl
 Thumbs.db
 .vscode/
 .idea/
+
+# ML research: downloaded data cache and trained model files
+backend/ml/cache/
+backend/ml/artifacts/
