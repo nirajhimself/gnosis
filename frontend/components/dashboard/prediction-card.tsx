@@ -2,7 +2,8 @@
 
 import { TrendingUp, TrendingDown, Minus } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { useLivePrice } from "@/hooks/useLivePrice"
+import { useLiveQuote } from "@/hooks/useLivePrice"
+import { formatMoney } from "@/lib/format"
 
 interface PredictionCardProps {
   symbol: string
@@ -12,6 +13,7 @@ interface PredictionCardProps {
   confidence: number
   direction: "up" | "down" | "neutral"
   confidenceBasis?: string
+  currency?: string | null
 }
 
 export function PredictionCard({
@@ -22,9 +24,12 @@ export function PredictionCard({
   confidence,
   direction,
   confidenceBasis,
+  currency,
 }: PredictionCardProps) {
   // 🔥 LIVE PRICE (auto refresh)
-  const livePrice = useLivePrice(symbol)
+  const quote = useLiveQuote(symbol)
+  const livePrice = quote?.price ?? null
+  const cur = currency ?? quote?.currency
 
   // Use live price if available, otherwise fallback
   const price = livePrice ?? currentPrice
@@ -69,14 +74,14 @@ export function PredictionCard({
         <div className="flex justify-between text-sm">
           <span className="text-muted-foreground">Current</span>
           <span className="text-foreground font-medium">
-            {price ? `$${price.toFixed(2)}` : "—"}
+            {formatMoney(price, cur)}
           </span>
         </div>
 
         <div className="flex justify-between text-sm">
           <span className="text-muted-foreground">Predicted</span>
           <span className="text-foreground font-medium">
-            ${predictedPrice.toFixed(2)}
+            {formatMoney(predictedPrice, cur)}
           </span>
         </div>
 

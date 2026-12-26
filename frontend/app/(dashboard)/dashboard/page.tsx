@@ -135,6 +135,7 @@ export default function DashboardPage() {
                   confidence={Math.round(p.confidence * 100)}
                   direction={signalToDirection(p.signal)}
                   confidenceBasis={p.confidence_basis}
+                  currency={p.currency}
                 />
               ))}
             </div>

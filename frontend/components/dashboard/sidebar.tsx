@@ -8,6 +8,7 @@ import {
   LineChart,
   Star,
   Lightbulb,
+  FlaskConical,
   Menu,
   X,
 } from "lucide-react";
@@ -19,6 +20,7 @@ const navItems = [
   { href: "/predictions", icon: LineChart, label: "Predictions" },
   { href: "/watchlist", icon: Star, label: "Watchlist" },
   { href: "/insights", icon: Lightbulb, label: "Insights" },
+  { href: "/backtest", icon: FlaskConical, label: "Backtest" },
 ];
 
 export function Sidebar() {

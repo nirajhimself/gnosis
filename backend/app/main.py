@@ -8,6 +8,7 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.analysis import router as analysis_router
+from app.api.v1.backtest import router as backtest_router
 from app.api.v1.endpoints.investment import router as investment_router
 from app.api.v1.market import router as market_router
 from app.api.v1.prediction import router as prediction_router
@@ -31,6 +32,7 @@ app.include_router(prediction_router, prefix="/api/v1")
 app.include_router(analysis_router, prefix="/api/v1")
 app.include_router(market_router, prefix="/api/v1")
 app.include_router(sentiment_router, prefix="/api/v1")
+app.include_router(backtest_router, prefix="/api/v1")
 app.include_router(investment_router, prefix="/api/v1/investment")
 
 

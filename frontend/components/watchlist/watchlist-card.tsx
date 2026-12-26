@@ -5,6 +5,7 @@ import { Trash2, TrendingUp, LineChart } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useLiveQuote } from "@/hooks/useLivePrice"
 import type { WatchlistEntry } from "@/lib/watchlist"
+import { formatMoney } from "@/lib/format"
 
 interface WatchlistCardProps {
   item: WatchlistEntry
@@ -15,7 +16,6 @@ export function WatchlistCard({ item, onRemove }: WatchlistCardProps) {
   const quote = useLiveQuote(item.symbol)
   const change = quote?.change_percent
   const isPositive = (change ?? 0) >= 0
-  const currency = quote?.currency === "INR" ? "₹" : quote?.currency && quote.currency !== "USD" ? `${quote.currency} ` : "$"
 
   return (
     <div className="glass rounded-xl p-6 hover:border-primary/30 transition-colors">
@@ -29,10 +29,7 @@ export function WatchlistCard({ item, onRemove }: WatchlistCardProps) {
       <div className="mb-4 min-h-14">
         {quote ? (
           <>
-            <p className="text-2xl font-bold text-foreground">
-              {currency}
-              {quote.price.toFixed(2)}
-            </p>
+            <p className="text-2xl font-bold text-foreground">{formatMoney(quote.price, quote.currency)}</p>
             {change !== undefined && (
               <p className={`text-sm ${isPositive ? "text-green-400" : "text-red-400"}`}>
                 {isPositive ? "+" : ""}

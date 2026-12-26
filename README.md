@@ -17,6 +17,8 @@ Gnosis forecasts a stock's price 1, 3, 6 or 12 months ahead from its own price h
 - **Live dashboard**: featured forecasts, session stats, and new predictions pushed over WebSocket
 - **Watchlist**: saved in your browser, with prices that refresh every 30 seconds
 - **News sentiment**: recent headlines scored with VADER and combined with the forecast in `/analysis`
+- **Backtest page**: see how the model would have done on any ticker's real history, compared with a no-skill baseline
+- **Prices in the right currency**: ₹ for NSE stocks, $ for US stocks, and so on
 - **Optional AI investment suggestions** via OpenAI (needs an API key)
 
 ## Quick start
@@ -108,6 +110,7 @@ All routes are under `http://127.0.0.1:8000`.
 | GET | `/api/v1/market/quote/{symbol}` | Live price, previous close and day change |
 | GET | `/api/v1/sentiment/{ticker}` | VADER sentiment over recent headlines |
 | GET | `/api/v1/analysis/{ticker}?months=1` | Forecast combined with sentiment: BUY or SELL only when both agree |
+| GET | `/api/v1/backtest/{ticker}?months=1` | Walk-forward backtest on up to 10 years of history: direction and signal accuracy vs a no-skill baseline, 90% range coverage, confidence calibration (cached 1 hour) |
 | POST | `/api/v1/investment/ai-recommend` | AI allocation suggestion (needs `OPENAI_API_KEY`) |
 | WS | `/ws/live` | Pushes `{"type": "new_prediction", "data": ...}` events |
 

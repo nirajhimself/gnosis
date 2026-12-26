@@ -2,6 +2,7 @@ import { TrendingUp, TrendingDown, Minus } from "lucide-react"
 import Link from "next/link"
 import type { Prediction } from "@/lib/api-client"
 import { cn } from "@/lib/utils"
+import { formatMoney } from "@/lib/format"
 
 export type PredictionResult = Prediction
 
@@ -51,8 +52,8 @@ export function PredictionResults({ predictions, emptyMessage }: PredictionResul
                       {p.ticker}
                     </Link>
                   </td>
-                  <td className="px-6 py-4 text-foreground">${p.current_price.toFixed(2)}</td>
-                  <td className="px-6 py-4 text-foreground">${p.predicted_price.toFixed(2)}</td>
+                  <td className="px-6 py-4 text-foreground">{formatMoney(p.current_price, p.currency)}</td>
+                  <td className="px-6 py-4 text-foreground">{formatMoney(p.predicted_price, p.currency)}</td>
                   <td className={cn("px-6 py-4", p.percent_change >= 0 ? "text-green-400" : "text-red-400")}>
                     {p.percent_change >= 0 ? "+" : ""}
                     {p.percent_change.toFixed(2)}%

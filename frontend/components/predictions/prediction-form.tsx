@@ -1,7 +1,9 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import Link from "next/link"
 import type { Prediction } from "@/lib/api-client"
+import { formatMoney } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 interface PredictionFormProps {
@@ -119,17 +121,17 @@ export function PredictionForm({ initialSymbol }: PredictionFormProps) {
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-            <Field label="Current Price" value={`$${prediction.current_price.toFixed(2)}`} />
+            <Field label="Current Price" value={formatMoney(prediction.current_price, prediction.currency)} />
             <Field
               label="Expected Price"
-              value={`$${prediction.predicted_price.toFixed(2)}`}
+              value={formatMoney(prediction.predicted_price, prediction.currency)}
               sub={`${prediction.percent_change >= 0 ? "+" : ""}${prediction.percent_change.toFixed(2)}%`}
               subClass={prediction.percent_change >= 0 ? "text-green-400" : "text-red-400"}
             />
             {prediction.price_range && (
               <Field
                 label={`${Math.round(prediction.price_range.interval * 100)}% Range`}
-                value={`$${prediction.price_range.low.toFixed(2)} – $${prediction.price_range.high.toFixed(2)}`}
+                value={`${formatMoney(prediction.price_range.low, prediction.currency)} – ${formatMoney(prediction.price_range.high, prediction.currency)}`}
               />
             )}
             <Field
@@ -144,7 +146,13 @@ export function PredictionForm({ initialSymbol }: PredictionFormProps) {
 
           <p className="mt-4 text-xs text-muted-foreground">
             {prediction.model ? `Model: ${prediction.model}. ` : ""}
-            Forecasts are statistical estimates from past prices, not financial advice.
+            Forecasts are statistical estimates from past prices, not financial advice.{" "}
+            <Link
+              href={`/backtest?symbol=${encodeURIComponent(prediction.ticker)}&months=${prediction.months ?? months}`}
+              className="text-primary hover:underline"
+            >
+              How has this model done on {prediction.ticker}? →
+            </Link>
           </p>
         </div>
       )}

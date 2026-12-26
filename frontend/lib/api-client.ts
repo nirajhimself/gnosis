@@ -12,6 +12,8 @@ export type Signal = "BUY" | "SELL" | "HOLD"
 
 export interface Prediction {
   ticker: string
+  /** ISO currency code the stock trades in, e.g. "USD" or "INR" */
+  currency?: string | null
   current_price: number
   predicted_price: number
   price_range?: { low: number; high: number; interval: number }
@@ -50,6 +52,30 @@ export interface Stats {
     months?: number
     timestamp: string
   }[]
+}
+
+export interface SignalStat {
+  count: number
+  accuracy: number | null
+}
+
+export interface BacktestResult {
+  ticker: string
+  currency?: string | null
+  months: number
+  forecasts: number
+  step_days: number
+  period: { from: string; to: string }
+  direction_accuracy: number
+  signal_accuracy: number | null
+  signal_count: number
+  baseline_accuracy: number
+  baseline_label: string
+  pct_periods_up: number
+  range_coverage: number
+  median_abs_error_pct: number
+  signals: Record<Signal, SignalStat>
+  calibration: { range: string; count: number; avg_confidence: number | null; actual_accuracy: number | null }[]
 }
 
 export const EMPTY_STATS: Stats = {

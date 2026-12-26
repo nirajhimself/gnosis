@@ -105,3 +105,46 @@ def test_hold_band_scales_with_volatility():
     calm = forecast_from_history("A", trendless_history(0.005), 1)["hold_band_pct"]
     wild = forecast_from_history("B", trendless_history(0.03), 1)["hold_band_pct"]
     assert wild > 4 * calm
+
+
+# ---------------- backtest ----------------
+from app.services.backtest import backtest_history
+
+
+def gbm_history(daily_drift: float, vol: float, n: int, seed: int) -> pd.DataFrame:
+    rng = np.random.default_rng(seed)
+    closes = 100 * np.exp(np.cumsum(daily_drift + vol * rng.standard_normal(n)))
+    return pd.DataFrame({"Date": pd.bdate_range(end="2026-12-24", periods=n), "Close": closes})
+
+
+def test_backtest_random_walk_has_no_edge_and_honest_range():
+    r = backtest_history("RW", gbm_history(0.0, 0.015, 2500, seed=7), 1)
+    assert r["forecasts"] > 300
+    assert 40 <= r["direction_accuracy"] <= 60          # no skill on pure noise
+    assert 80 <= r["range_coverage"] <= 97              # 90% range is roughly honest
+    assert r["baseline_accuracy"] >= 50
+
+
+def test_backtest_finds_a_real_trend():
+    r = backtest_history("TREND", gbm_history(0.003, 0.01, 2000, seed=3), 1)
+    assert r["direction_accuracy"] > 80 and r["signals"]["BUY"]["count"] > 0
+
+
+def test_trailing_window_matches_full_history():
+    df = gbm_history(0.001, 0.02, 800, seed=5)
+    full = forecast_from_history("X", df, 3)
+    window = forecast_from_history("X", df.iloc[-253:], 3)
+    assert full["predicted_price"] == window["predicted_price"] and full["confidence"] == window["confidence"]
+
+
+def test_backtest_endpoint_and_currency(client, monkeypatch):
+    from app.services import backtest as bt
+    df = gbm_history(0.0005, 0.015, 1500, seed=1)
+    df.attrs["currency"] = "INR"
+    monkeypatch.setattr(bt, "fetch_historical_prices", lambda t, period="10y": df if t == "RVNL.NS" else None)
+    bt.run_backtest.cache_clear()
+    r = client.get("/api/v1/backtest/rvnl.ns?months=1")
+    assert r.status_code == 200 and r.json()["currency"] == "INR"
+    assert client.get("/api/v1/backtest/NOPE").status_code == 404
+    assert client.get("/api/v1/backtest/RVNL.NS?months=2").status_code == 400
+    assert forecast_from_history("RVNL.NS", df, 1)["currency"] == "INR"

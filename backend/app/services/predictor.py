@@ -45,7 +45,9 @@ def _download(ticker: str, period: str) -> pd.DataFrame | None:
     # Ticker.history is safe to call from several threads; yf.download is not
     # (concurrent calls share global state and can mix up tickers).
     try:
-        raw = yf.Ticker(ticker).history(period=period, interval="1d", auto_adjust=True)
+        yt = yf.Ticker(ticker)
+        raw = yt.history(period=period, interval="1d", auto_adjust=True)
+        currency = (getattr(yt, "history_metadata", None) or {}).get("currency")
     except Exception as e:  # network / parsing errors from yfinance
         log.warning("Yahoo fetch error for %s: %s", ticker, e)
         return None
@@ -61,11 +63,15 @@ def _download(ticker: str, period: str) -> pd.DataFrame | None:
         "Date": dates.normalize(),
         "Close": pd.to_numeric(raw["Close"].to_numpy(), errors="coerce"),
     }).dropna()
-    return df if not df.empty else None
+    if df.empty:
+        return None
+    df.attrs["currency"] = currency
+    return df
 
 
 def fetch_historical_prices(ticker: str, period: str = "2y") -> pd.DataFrame | None:
-    """Daily closes with columns [Date, Close]. Cached for 10 minutes."""
+    """Daily closes with columns [Date, Close]; df.attrs["currency"] holds the
+    trading currency (e.g. "USD", "INR"). Cached for 10 minutes."""
     df = _download(ticker.upper(), period)
     return None if df is None else df.copy()
 
@@ -123,6 +129,7 @@ def forecast_from_history(ticker: str, df: pd.DataFrame, months: int = 1) -> dic
 
     return {
         "ticker": ticker.upper(),
+        "currency": df.attrs.get("currency"),
         "current_price": round(current, 2),
         "predicted_price": round(predicted, 2),
         "price_range": {"low": round(low, 2), "high": round(high, 2), "interval": 0.9},
