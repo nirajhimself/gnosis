@@ -1,0 +1,22 @@
+# API
+fastapi
+uvicorn[standard]
+python-dotenv
+requests
+
+# Data / forecasting
+numpy
+pandas
+yfinance
+
+# Sentiment
+vaderSentiment
+
+# Optional: AI investment recommendations (needs OPENAI_API_KEY)
+openai>=1.0
+
+# Dev
+pytest
+httpx
+
+# Legacy scripts only (train_model.py, test_app.py): scikit-learn, ta, joblib
